@@ -94,7 +94,7 @@ public sealed class DiagnosticsRunner(
         await mcpBridge.InitializeAsync(ct);
         if (mcpBridge.ServerStatus.Count == 0)
         {
-            yield return "ℹ MCP: no hay servidores configurados en appsettings.json";
+            yield return "ℹ MCP: no hay servidores configurados — añádelos en Configuración → 🔧 Avanzado";
         }
         else
         {
@@ -102,10 +102,12 @@ public sealed class DiagnosticsRunner(
                 yield return status.StartsWith("OK") ? $"✅ MCP '{name}': {status}" : $"❌ MCP '{name}': {status}";
         }
 
-        // 5. Estado local
-        var monitored = store.GetMonitoredChats(enabledOnly: true).Count;
-        yield return $"ℹ Chats monitorizados: {monitored}"
-            + (monitored == 0 ? " — usa '⚙ Elegir chats' para empezar" : "");
+        // 5. Chats monitorizados: solo en modo Graph (en modo navegador se lee el chat abierto)
+        if (!options.Value.SourceMode.Equals("browser", StringComparison.OrdinalIgnoreCase))
+        {
+            var monitored = store.GetMonitoredChats(enabledOnly: true).Count;
+            yield return $"ℹ Chats monitorizados: {monitored}";
+        }
 
         // 6. Coste de API acumulado (aparte de la suscripción)
         var month = store.GetUsageSince(new DateTimeOffset(DateTimeOffset.Now.Year, DateTimeOffset.Now.Month, 1, 0, 0, 0, DateTimeOffset.Now.Offset));
